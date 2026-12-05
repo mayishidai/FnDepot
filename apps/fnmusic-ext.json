@@ -16,17 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "2.12.4-0": {
-      "changelog": "自正式版 `v2.12.3` 以来的变更。FPK 安装版本 `2.12.4-0`，tag / WebUI 显示 `v2.12.4`，发布通道 `stable`。适配飞牛音乐 `1.0.10` 与 `1.1.19`。 - 日志导出改为标准 ZIP：文件名使用 `fnmusic-logs-时间-随机标识.zip`，响应类型为 `application/zip`，继续包含近 3 天日志、环境快照并逐行脱敏。 - 管理页提供「下载到本机」「保存或分享 ZIP」「保存到 NAS」三种入口。电脑保留浏览器下载；手机先打包再调用系统保存/分享；飞牛 App / 飞牛桌面内可调用官方目录选择器，选中的 NAS 目录由宿主网关以当前管理员对应的飞牛用户身份直接写入。 - 保存到 NAS 后显示完整路径，并提供复制路径与打开所在文件夹；取消目录选择或分享不会生成残留导出文件。 - NAS 保存接口仅由宿主网关处理，要求管理员身份与有效飞牛用户标识；目标目录必须是存储卷内已存在的真实目录，拒绝路径穿越和符号链接。服务端生成文件名并排他创建，不覆盖已有文件；写入完成后校验 ZIP，失败或中断时清理未完成文件。",
-      "updated_at": "2026-11-09T20:29:07+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v2.12.4/fnmusic-ext-2.12.4-0.fpk",
-          "sha256": "87ae7e5bce671217ca2c1f038f1904a629b0c826a4e4836a0af7a00bc1166d48",
-          "size": 29714378
-        }
-      }
-    },
     "3.0.0-3": {
       "changelog": "本版本为正式版本。 - 洛雪音源升级到固定的 lxserver v2.2.0。每个已激活源使用独立 Node 进程；单个源进程按单核口径连续三分钟高于 50% CPU 时，源列表显示红色感叹号和「资源异常占用」，标记保留到该源停用或进程重启。 - 网易云音乐源改为进程内调用固定版本 `@neteasecloudmusicapienhanced/api@4.41.1`，不再安装或回退 musicbox / NEMbox。旧配置和有效 Cookie 会迁移，已有曲目与歌单标识保持不变。 - 安装提速：FPK 按架构内嵌 CI 预构建应用镜像归档与身份清单，NAS 正常安装只做校验与 `docker load`，不再现场执行容器内 apt/pip 构建；镜像已就绪时直接复用，仅引用丢失时补 tag，不重复导入。 - 每次发布同时产出通用包与 amd64 / arm64 两种预构建包：预构建包在镜像归档之外还内嵌宿主机 CPython 3.11/3.12/3.13 依赖 wheel，正常安装少联网；自动更新与 moo 商店默认选择通用包。 - 宿主代理 Python 环境迁移到应用持久目录，F",
       "updated_at": "2026-11-17T22:25:35+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v3.3.0/fnmusic-ext-3.3.0-2-prebuilt-amd64.fpk",
           "sha256": "e01099c8cd75e342083df30850810c16e4d8af36931b22208587d3200be40fea",
           "size": 225196255
+        }
+      }
+    },
+    "3.3.1-0": {
+      "changelog": "本版本为正式版本。 - 修复安装或升级时，FastAPI 与 OpenTelemetry API 版本不兼容导致健康检查返回 500、安装超时回滚的问题。（#163）",
+      "updated_at": "2026-12-05T14:44:14+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v3.3.1/fnmusic-ext-3.3.1-0-prebuilt-amd64.fpk",
+          "sha256": "46967785bf924170eb34819f2d50d8d92578fdf6fc4d8e4b0106c53b3a12dbf5",
+          "size": 225232019
         }
       }
     }
