@@ -16,17 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.1.0": {
-      "changelog": "飞牛影视在线扩展 1.1 正式版完成两项主线收口：**管理页按功能域重新归纳**，以及**只保留一个无安卓安装包**。现有 CMS / T4 / DRPY、媒体库、搜索、播放、续播、网盘与小雅能力继续保留。 - **概览**：当前能力、设备识别、统计与实时播放诊断。 - **媒体库**：热门、海量、T4、小雅分类库、显示排序与子账号权限。 - **资源站**：源列表、质量权重、测速/探活与健康画像。 - **订阅与 JS 源**：TVBox 订阅导入、DRPY/Node 状态、脚本重试、启停与探活。 - **网盘与小雅**：网盘登录、PanSou、小雅 JVM 连接和目录浏览。 - **播放设置**：线路选择、坏线切换、混合直连与去广告。 - **搜索设置**：在线结果排序、注入条数与噪音词。 - **网络与代理**：订阅抓取、资源站取源、版本更新三类代理集中管理，配置互不覆盖。 - **数据与维护**：在线条目与各类运行缓存管理。 - **关于与更新**：产品信息、统一版本更新、打赏与声明。 移动端使用“概览 / 媒体库 / 片源 / 播放 / 更多”，所有页面均可达。 - Guar",
-      "updated_at": "2026-11-12T17:47:56+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.1.0/fnmedia-ext-1.1.0-full.fpk",
-          "sha256": "00620929e7d2eab65b4fe0919f42919dff0304f40ea26f3f791c4656d9d54136",
-          "size": 25091553
-        }
-      }
-    },
     "1.2.0": {
       "changelog": "正式版：经 **Moo 商店** 与插件内置更新器正式通道推送。1.2.0 系列首个正式版，汇总该系列 beta 的改进。",
       "updated_at": "2026-11-20T14:42:29+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.6/fnmedia-ext-1.4.6-full.fpk",
           "sha256": "c41b752aa27203f8c7356c48d17fd6ce6516c8c71e46a7b810c1ba1ad2127fde",
           "size": 28989295
+        }
+      }
+    },
+    "1.4.7": {
+      "changelog": "- 在线媒体库兜底：官方 `/v/api/v1/mediadb/sum` 鉴权失败（invalid sign）或返回非对象时，不再把错误原样透传给客户端，改为 `code=0` 空对象后继续注入虚拟库计数；`mediadb/list` 与 `mediadb/sum` 同时接受 GET/POST（部分 TV/Android 客户端用 POST，此前直接 501），列表在官方返回异常形状时也始终由插件虚拟库兜底，避免整页“加载不出片源”。 - 弹幕各端播放：新增自带弹幕的 Web 播放页 `/v/danmaku/play?guid=…`（内置 hls.js + 自研 canvas 引擎，D 开关/透明度/字号/速度/偏移，设置存本地）；新增 `/v/danmaku/api/v2/*` danmu_api 协议反代（TV/手机/iOS 把弹幕接口填 `http://<NAS>:<端口>/v/danmaku` 即可，不必直连组件端口；未启用回 503、OPTIONS 204+CORS）；管理台弹幕卡加「打开弹幕播放页」「复制客户端弹幕地址」。Web 端另有**原生播放器自动注入**：代理层在 ",
+      "updated_at": "2026-12-08T07:37:54+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.7/fnmedia-ext-1.4.7-full.fpk",
+          "sha256": "bc69a1d307f1dbe63d1cb572b13cd63435e24f5acc9e7e288ae9d8621fec0c25",
+          "size": 29275542
         }
       }
     }
