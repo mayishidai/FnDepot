@@ -38,17 +38,6 @@
         }
       }
     },
-    "1.4.3": {
-      "changelog": "- 新增百度网盘 Cookie 登录（BDUSS/STOKEN）与迅雷云盘设备扫码登录，接入分享解析、子目录递归、转存、任务轮询与原画直链；管理台「网盘登录」新增两张卡。 - Seedhub 四盘详情在原生 detail 为空时由 HTML 兜底，按夸克 / UC / 百度 / 迅雷生成线路；UC 改用 v2 分享详情、按 stoken 分组转存并递归子目录。 - 夸克 / UC 已用生产登录态实测《你是电影》原画播放（Range 206，631MB / 4.39GB MKV）；百度 / 迅雷需登录后实测转存与播放。 - 移除 Guard 引擎内置测试源，所有 Guard 源必须来自订阅或手动导入 jar；新增 ≤64MB jar 上传、类名/ext 填写、ZIP/SHA-256 校验与内容寻址存储。 - Guard 补齐 SQLite/AlertDialog/Signature/WebView JS 桥/CookieManager 等宿主垫片，订阅 jar 的初始化、登录与播放路径更完整；Seedhub 路径型 vid 不再抛 JSONException。 - DRPY 规则下载支持",
-      "updated_at": "2026-12-06T00:21:14+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.3/fnmedia-ext-1.4.3.fpk",
-          "sha256": "f8ff4f39d58ab8e91cc4484db3fa2760e9db4844e12eae0b52374331067d9da5",
-          "size": 28835254
-        }
-      }
-    },
     "1.4.6": {
       "changelog": "本版合并 1.4.116 的后端能力与管理台改进，同时继续以 v0.2.42 的秒播、选线、竞速、清单与分片语义为不可变基线。默认路径不增加额外等待，新增能力均带开关或仅在明确条件下生效。 - 模块级承接 1.4.116：115 / 光鸭登录、Python 站源、独立库与聚合库、文字模糊搜索、片头裁剪、片名海报、视频转码与去模糊、DRPY 独立 JS 源的分类与探活、独立库分类探测。 - 管理台新增 4 组卡片：115 / 光鸭登录，转码与画面处理（含按源片头裁剪），Python 站源，聚合库；全部使用管理台对话层，不使用原生弹窗。 - 引擎管理页收敛为单一「引擎源列表」：Guard 原生、DRPY、Python、T4 统一管理，不再重复展示多套列表；旧安卓内置死源不再显示；新增一键测活（Guard 首页优先，直播源跳过空分类）与坏源一键删除（内置源隐藏、导入源移除）。 - 线路墙：完整墙落盘复用（LRU、TTL 6 小时、原子写），partial 墙不缓存，刷新/强制刷新绕过；测试进程不读写真实缓存。 - 续播、片头裁剪、线路显示名、搜索结果线路墙等开关按原语义接线；搜索线路墙默认关",
       "updated_at": "2026-12-06T17:04:04+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.11/fnmedia-ext-1.4.11.fpk",
           "sha256": "e467f36a78b3cb9e34892af1b1fba0f7243adee08f5c370021bfc92a6be9df22",
           "size": 29880611
+        }
+      }
+    },
+    "1.4.13": {
+      "changelog": "同一关键词 15 分钟内结果只增不减：按 guid 并集、线路更全者胜出；排序确定性（同名同年>同名>包含 -> 线路数 -> 名称）；有相关命中才剔除完全无关条目。实测 庆余年 9→19→19→19→25、凡人修仙传 2→12→12→12→12。 csp 走引擎 home、心魔走配置分类表取分类；首页头部少量条目补详情拿线路，guard 类源限时 25s。诊断与「立即重建海量库」按钮如实报来源/路由/失败原因。实测 routes 52→73，四库全部可用。 - player_aaaa 播放器链取回最终 m3u8； - 混淆 id（数字+随机字母+固定后缀）与单引号 href、直链选集； - 停用域名/SPA/空壳页给出具体探测原因。 播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略。",
+      "updated_at": "2026-12-11T14:36:21+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.13/fnmedia-ext-1.4.13.fpk",
+          "sha256": "3d2c296bf19e95a80ee31cf03ca9ac082689b9057933c36c66c891185137486c",
+          "size": 29914728
         }
       }
     }
