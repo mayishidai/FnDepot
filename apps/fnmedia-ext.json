@@ -27,17 +27,6 @@
         }
       }
     },
-    "1.4.4": {
-      "changelog": "正式版：媒体库与线路墙提速 / 网盘健壮性 - 分类首屏对第 1 张线路卡做有界预绑定；首轮只拿到 provisional 时后台自动补一轮，complete 后不再无意义重扫。 - 线路墙 Quick-LKG：已有 2 条以上真实线路且源版本过期、后台补全中或仍为 provisional 时，立即返回已有线路墙并在后台继续补全；complete 且已有 3 条以上同样秒回，同时后台 force 刷新。 - complete 的短墙不再误标 partial；独立库首屏预绑定从 8 部降为 2 部，减少多路全源聚合争抢事件循环。 - 分类第 2 页在首屏后延迟 1 秒预取；小雅静态索引预检与补线等待并行。 - 实测：停留 7 秒后首卡线路墙 0.12–0.2 秒，热墙 47–127 毫秒，分类第 2 页约 9 毫秒，媒体库根节点 8–616 毫秒。 - 百度网盘：修正 /share/init?surl= 形式被误剥首字符；公开分享按分享页是否含 shareid 判定；缺 bdstoken 自动补抓；转存 Referer 使用真实 surl；按（文件名, 大小）去重；分享目录与转存目录分页",
-      "updated_at": "2026-12-06T03:30:04+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.4/fnmedia-ext-1.4.4.fpk",
-          "sha256": "89d04c28571d0b196d171f7cca170cfbb2c1f35bcc5a54cc70a112ca34a12c08",
-          "size": 28845196
-        }
-      }
-    },
     "1.4.6": {
       "changelog": "本版合并 1.4.116 的后端能力与管理台改进，同时继续以 v0.2.42 的秒播、选线、竞速、清单与分片语义为不可变基线。默认路径不增加额外等待，新增能力均带开关或仅在明确条件下生效。 - 模块级承接 1.4.116：115 / 光鸭登录、Python 站源、独立库与聚合库、文字模糊搜索、片头裁剪、片名海报、视频转码与去模糊、DRPY 独立 JS 源的分类与探活、独立库分类探测。 - 管理台新增 4 组卡片：115 / 光鸭登录，转码与画面处理（含按源片头裁剪），Python 站源，聚合库；全部使用管理台对话层，不使用原生弹窗。 - 引擎管理页收敛为单一「引擎源列表」：Guard 原生、DRPY、Python、T4 统一管理，不再重复展示多套列表；旧安卓内置死源不再显示；新增一键测活（Guard 首页优先，直播源跳过空分类）与坏源一键删除（内置源隐藏、导入源移除）。 - 线路墙：完整墙落盘复用（LRU、TTL 6 小时、原子写），partial 墙不缓存，刷新/强制刷新绕过；测试进程不读写真实缓存。 - 续播、片头裁剪、线路显示名、搜索结果线路墙等开关按原语义接线；搜索线路墙默认关",
       "updated_at": "2026-12-06T17:04:04+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.13/fnmedia-ext-1.4.13.fpk",
           "sha256": "3d2c296bf19e95a80ee31cf03ca9ac082689b9057933c36c66c891185137486c",
           "size": 29914728
+        }
+      }
+    },
+    "1.4.14": {
+      "changelog": "新增按 cgroup 限额/物理内存自动分档的限额器：1G/2G 机器自动收紧缓存与子进程预算，软限时只裁可重算的展示缓存（播放清单、线路记忆、在途请求一律不动）。 - 真凶是 glibc 按核数开 malloc arena（20 核最多 160 个），多线程 Python 释放的堆回不到系统：加上 `MALLOC_ARENA_MAX=2` 后同一负载 uvicorn 690MB→260MB； - 海量库快照（90MB+66MB JSON）改为按预算加载、JSONL 流式落盘、窗口 LRU 淘汰； - JVM 子进程 -Xmx 限额（短内存档 96m）、常驻数 6→2，node 侧按档位限制 heap； - `tools/apply-mem-limits.sh` 按机器内存写 systemd MemoryHigh/MemoryMax（幂等，--dry-run 可预演），安装/升级时自动执行，新装机无需手工配置。 本机实测：fnmedia-ext 820MB→约 320-540MB（模拟 1G 档位 cgroup 340MB、uvicorn 260MB），引擎 443MB→约 30-90",
+      "updated_at": "2026-12-12T12:15:04+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.14/fnmedia-ext-1.4.14.fpk",
+          "sha256": "958c684631de5c63190b32742b5da16ea24069ed3ba02a9a5d58982c3cb0cf9a",
+          "size": 29934120
         }
       }
     }
