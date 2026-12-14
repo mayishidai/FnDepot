@@ -16,17 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "3.0.0-3": {
-      "changelog": "本版本为正式版本。 - 洛雪音源升级到固定的 lxserver v2.2.0。每个已激活源使用独立 Node 进程；单个源进程按单核口径连续三分钟高于 50% CPU 时，源列表显示红色感叹号和「资源异常占用」，标记保留到该源停用或进程重启。 - 网易云音乐源改为进程内调用固定版本 `@neteasecloudmusicapienhanced/api@4.41.1`，不再安装或回退 musicbox / NEMbox。旧配置和有效 Cookie 会迁移，已有曲目与歌单标识保持不变。 - 安装提速：FPK 按架构内嵌 CI 预构建应用镜像归档与身份清单，NAS 正常安装只做校验与 `docker load`，不再现场执行容器内 apt/pip 构建；镜像已就绪时直接复用，仅引用丢失时补 tag，不重复导入。 - 每次发布同时产出通用包与 amd64 / arm64 两种预构建包：预构建包在镜像归档之外还内嵌宿主机 CPython 3.11/3.12/3.13 依赖 wheel，正常安装少联网；自动更新与 moo 商店默认选择通用包。 - 宿主代理 Python 环境迁移到应用持久目录，F",
-      "updated_at": "2026-11-17T22:25:35+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v3.0.0/fnmusic-ext-3.0.0-3-prebuilt-amd64.fpk",
-          "sha256": "d216e014a8513a974764fb37144d658215aa5506ae76ab729e84be5947695c24",
-          "size": 534469854
-        }
-      }
-    },
     "3.1.1-0": {
       "changelog": "本版本为正式版本。 - 修复 musicdl 聚合音源一个平台都加载不出来：3.1.0 的音源镜像漏带了搜索模块，进程启动后立即退出，临时预览和切换到 musicdl 都过不了健康检查，平台列表一直为空。升级后重新点选 musicdl 即可加载平台。 - 三个安装包怎么选？见 [我该选择哪一个安装包？](https://github.com/javycoder/fnos_music_ext/blob/main/docs/INSTALL.md#which-fpk)。",
       "updated_at": "2026-11-18T22:16:36+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v3.3.1/fnmusic-ext-3.3.1-0-prebuilt-amd64.fpk",
           "sha256": "46967785bf924170eb34819f2d50d8d92578fdf6fc4d8e4b0106c53b3a12dbf5",
           "size": 225232019
+        }
+      }
+    },
+    "3.4.0-1": {
+      "changelog": "本版本为正式版本。 - 搜索设置新增「搜索结果显示来源」开关，可隐藏歌曲和歌单的来源前缀，不影响网易付费试听提示或首页已订阅歌单。 - 试听音频与 HLS 转码缓存共用容量和保留天数设置。「储存」页可手动清理，在播放、正在写入或归属不明的文件会保留。 - 大模型设置新增请求超时和测试入口。测试使用已保存配置，可查看失败阶段、Token 用量和推荐解析结果。默认请求超时为 60 秒，每轮推荐生成预算为 120 秒。 - 「实验功能 → 播放直连」新增「允许 HTTP」开关，默认关闭。关闭时 HTTP 链接由 NAS 中转；只有显式开启才允许 HTTP 直连。 - 用户目录迁移在接通飞牛音乐后后台执行，避免拖慢安装或启动；跳过网络挂载和自定义目录，只在必要时暂停正在迁移的用户写入。（#166） - 洛雪启动时，初始化超时或脚本自身无法运行的源会自动改为「未激活」，不拖住其他源。管理页注明原因，确认脚本可用后可重新激活；服务运行环境故障不会改动激活状态。自动停用不会覆盖其他窗口保存的音源配置。 - `.env` 和管理页备份先落盘再替换。NAS 异常断电导致配置出现零字节时，代理和音源启动都",
+      "updated_at": "2026-12-14T21:13:07+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/javycoder/fnos_music_ext/releases/download/v3.4.0/fnmusic-ext-3.4.0-1-prebuilt-amd64.fpk",
+          "sha256": "69da8c30e66e798be3d8d259174526c49af6897b2577ad1ae1bf1be4df7bd946",
+          "size": 225182051
         }
       }
     }

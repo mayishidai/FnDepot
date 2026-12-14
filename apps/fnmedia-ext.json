@@ -16,72 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.5": {
-      "changelog": "- 每个 Guard 资源站可保存自己的网页登录页 URL，重开登录弹窗自动回填；支持清除，仅 Guard 原生源可写。 - 保存 Cookie 时按过期时间、domain、path、secure 过滤，播放请求只带仍然有效的登录态。 - 拒绝非法 Cookie 名值（CR/LF/分号），Cookie 文件权限 0600。 - 未取得有效 Cookie 时保留原有登录态，不再清空；管理台反馈准确。 - 同一站点重复打开复用现有 Chromium 会话，避免会话累积。 - 新增 6 项 Guard 登录 Cookie / 登录页 URL 回归。 - 全量测试、公开源码剥离与 v0.2.42 播放基准回归。 - 未触碰 v0.2.42 秒播 / 选线 / 竞速 / 清单 / 分片语义。",
-      "updated_at": "2026-12-06T03:55:14+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.5/fnmedia-ext-1.4.5.fpk",
-          "sha256": "3b54eaad44e8b2cfdc0361d8d1ebb6e620b3fc7c2e30eda68b3ac1935a325e9c",
-          "size": 28849197
-        }
-      }
-    },
-    "1.4.6": {
-      "changelog": "本版合并 1.4.116 的后端能力与管理台改进，同时继续以 v0.2.42 的秒播、选线、竞速、清单与分片语义为不可变基线。默认路径不增加额外等待，新增能力均带开关或仅在明确条件下生效。 - 模块级承接 1.4.116：115 / 光鸭登录、Python 站源、独立库与聚合库、文字模糊搜索、片头裁剪、片名海报、视频转码与去模糊、DRPY 独立 JS 源的分类与探活、独立库分类探测。 - 管理台新增 4 组卡片：115 / 光鸭登录，转码与画面处理（含按源片头裁剪），Python 站源，聚合库；全部使用管理台对话层，不使用原生弹窗。 - 引擎管理页收敛为单一「引擎源列表」：Guard 原生、DRPY、Python、T4 统一管理，不再重复展示多套列表；旧安卓内置死源不再显示；新增一键测活（Guard 首页优先，直播源跳过空分类）与坏源一键删除（内置源隐藏、导入源移除）。 - 线路墙：完整墙落盘复用（LRU、TTL 6 小时、原子写），partial 墙不缓存，刷新/强制刷新绕过；测试进程不读写真实缓存。 - 续播、片头裁剪、线路显示名、搜索结果线路墙等开关按原语义接线；搜索线路墙默认关",
-      "updated_at": "2026-12-06T17:04:04+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.6/fnmedia-ext-1.4.6.fpk",
-          "sha256": "c41b752aa27203f8c7356c48d17fd6ce6516c8c71e46a7b810c1ba1ad2127fde",
-          "size": 28989295
-        }
-      }
-    },
-    "1.4.7": {
-      "changelog": "- 在线媒体库兜底：官方 `/v/api/v1/mediadb/sum` 鉴权失败（invalid sign）或返回非对象时，不再把错误原样透传给客户端，改为 `code=0` 空对象后继续注入虚拟库计数；`mediadb/list` 与 `mediadb/sum` 同时接受 GET/POST（部分 TV/Android 客户端用 POST，此前直接 501），列表在官方返回异常形状时也始终由插件虚拟库兜底，避免整页“加载不出片源”。 - 弹幕各端播放：新增自带弹幕的 Web 播放页 `/v/danmaku/play?guid=…`（内置 hls.js + 自研 canvas 引擎，D 开关/透明度/字号/速度/偏移，设置存本地）；新增 `/v/danmaku/api/v2/*` danmu_api 协议反代（TV/手机/iOS 把弹幕接口填 `http://<NAS>:<端口>/v/danmaku` 即可，不必直连组件端口；未启用回 503、OPTIONS 204+CORS）；管理台弹幕卡加「打开弹幕播放页」「复制客户端弹幕地址」。Web 端另有**原生播放器自动注入**：代理层在 ",
-      "updated_at": "2026-12-08T07:37:54+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.7/fnmedia-ext-1.4.7.fpk",
-          "sha256": "bc69a1d307f1dbe63d1cb572b13cd63435e24f5acc9e7e288ae9d8621fec0c25",
-          "size": 29275542
-        }
-      }
-    },
-    "1.4.9": {
-      "changelog": "要点：驱动页支持「填一个影视站地址 → 自动探测结构 → 生成 JS 规则源 → 自测通过才启用」，不再需要手动上传/粘贴 JS 规则文件；驱动页解锁状态持久化（刷新页面、重启服务都不用重复输入口令）；授权服务限流（429）如实提示。播放/选线/竞速/清单/分片与 v0.2.42 基线一致，本次未触碰播放策略。 - 「JS 规则源」卡片改为「自动生成 JS 规则源」：填站点主页（可选源名称、自测关键词）→ 点「自动生成规则」。服务端先调解析引擎探测站点结构（详情模板 / 列表 / 分类 / 搜索 / 页大小），再按探测结果生成 drpy / TVBox 单文件规则（host、homeUrl、url、searchUrl、detailUrl、class_name、预处理、推荐、一级、搜索、二级、lazy），导入后用深度探活自测「首页真实条目 + 搜索命中」，通过才启用为独立库源（drpy-sub-<key>）。 - 全过程七步可视化（站点探测 / 生成 JS 规则 / 导入规则 / 启动 JS 规则引擎 / 取首页分类 / 搜索自测 / 完成），每步带耗时与结果；生成成功后可展开查看规则全",
-      "updated_at": "2026-12-09T19:14:43+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.9/fnmedia-ext-1.4.9.fpk",
-          "sha256": "2b68d9183131dc6bd51b359f88520e7e16aa13c79104dbbc5c5fe8b8956dc191",
-          "size": 29819173
-        }
-      }
-    },
-    "1.4.8": {
-      "changelog": "本次为 1.4.8 正式版，聚合 beta.1 → beta.2 期间的全部改进。播放/选线/竞速/清单/分片仍与 v0.2.42 秒播基线完全一致，未做任何改变。 - **引擎管理统一入口**：订阅导入、订阅源管理（测活/清理失效）、Guard 原生源、DRPY、JS 与 Python 源、T4 全部收拢到「引擎管理」页；新增可用性筛选（仅可用/仅不可用/仅看测活失败）、汇总状态条、测活本页、按类型批量清理失效源、空态引导。 - **弹幕增强（#133，参考实现由 CrazyForCry 提供）**：显示区域 1/3·1/2·3/4·全屏、密度 25–100%、同屏上限 10–50/不限、透明度、字号、速度、时间偏移、滚动/顶部/底部独立开关、彩色与描边、字幕避让、5 秒重复合并、超长过滤、关键词与正则屏蔽、设置持久化、D/S/Esc 快捷键、全屏重挂面板。未改动官方播放器 DOM、播放策略、选线、清单与分片。 - **驱动页内置地址与 JS 规则源**：内置引擎/授权服务地址，DRPY/TVBox 规则源一键接入并自测；驱动站点可增删改与校验。 - **红果原生内核**：hongg",
-      "updated_at": "2026-12-09T17:41:54+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.8/fnmedia-ext-1.4.8.fpk",
-          "sha256": "69a967c528df6c27846ab8c3f618dd125f0b7230b7b109a6646a9ce434705ed0",
-          "size": 29807116
-        }
-      }
-    },
-    "1.4.10": {
-      "changelog": "本次更新聚焦红果短剧的播放稳定性：把取流形态改成「静态 VOD 清单 + 分片按需转码」，并修掉 Web 端 / App 端「直接播放出错」以及真机反馈的周期性卡画面。播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略。 - 换核后红果直出的是片源原编码（实测整库基本只有 HEVC/`bytevc1`）。飞牛 Web 播放器是 hls.js 管线，既播不了直链 MP4 也解不了 HEVC；App 播放器跟着 `preset.m3u8 → main.m3u8 → 302 /direct` 拿到 HEVC MP4 同样播不出（日志里同一地址连续重试）。 - 改成转码 HLS 后仍有周期性卡顿，排查出四个各自独立的根因： 1. 静态清单里每个分片之间声明了 `#EXT-X-DISCONTINUITY`，hls.js 每到 2 秒边界就重置时间轴与解码器； 2. 拖动时重启的 ffmpeg 会话 PTS 从 1.466 重新开始，与前面的时间轴断开； 3. 产出位置从不回填，播放到第 30 片被误判成「拖动」，转码会话反复重启（表现为每分钟卡一次）； 4. GOP 写死 ",
-      "updated_at": "2026-12-09T20:25:40+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.10/fnmedia-ext-1.4.10.fpk",
-          "sha256": "976948ec5f4a87e3046423ca0c4a6c2084a24e35a6f9aeea8b9f97b5fe8bb86d",
-          "size": 29826467
-        }
-      }
-    },
     "1.4.12": {
       "changelog": "本版汇总 v1.4.11 之后的一批用户可复现问题。**播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略。** - **线路墙看不到 TVBox 线路**：源线缺年份时被拆成独立卡片并被条数上限截断。分组后若该片只有一个真实年份，把无年份/「最新」组并入正片组（≥2 个真实年份不并，守住不串片）。 - **墙快照 6 小时不刷新**：墙快照记录线路数，命中缓存时若该片线路已变多即重新投影；不同 owner 的同名线路卡合并为一张。 - **订阅大量「未导入 · 配置解析无条目」**：导入探测最多试 3 个分类，失败原因分四类如实展示（规则不匹配 / 分类页 25s 无响应 / 抓不到页面或反爬 / 渲染后仍无条目）。 - **心魔（XBPQ）配置解析**：新增按需无头浏览器渲染（本机 Chrome + CDP，2 并发、25s 超时、5 分钟缓存，无收益自动退回静态抓取）；列表解析支持懒加载封面、卡片标题/链接兜底、导航词过滤、301 换域名相对链接；无搜索地址时按分类路径推导搜索接口（实测电影蜜蜂 5 条、app影院 6 条）。 - **Web 端选集点开跳回",
       "updated_at": "2026-12-11T02:50:37+08:00",
@@ -123,6 +57,72 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.14/fnmedia-ext-1.4.14.fpk",
           "sha256": "958c684631de5c63190b32742b5da16ea24069ed3ba02a9a5d58982c3cb0cf9a",
           "size": 29934120
+        }
+      }
+    },
+    "1.4.20": {
+      "changelog": "- **海量分类片库（如「海量综艺」5000 项）与独立库列表里大量卡片只显示「在线影视」占位图（用户实拍确认，同一页仅个别卡有封面）**：这些列表卡的海报地址此前输出为裸路径 `/online/<token>.jpg`，而飞牛影视的 Web 网关只把 `/v/*` 转发给本插件，裸 `/online/*` 被影视前端自己的 nginx 接管并返回 404（本机实测公网入口 `/online/<token>.jpg` → 404 / 4775B HTML，`/v/api/v1/sys/img/online/<token>.jpg` → 200 图片字节）。于是卡片图全部加载失败，退化成占位图。现在所有插件生成的海报（列表卡、详情、继续观看横幅）统一输出 `/v/api/v1/sys/img/online/<token>.jpg`，与播放/详情接口同源同前缀，网关可直达海报代理；海报仍为纯透传 + 浏览器 `max-age=86400` 强缓存，未引入任何服务端图片缓存。 **T4 选片库里每个源的首层「分类卡 + 一堆未归类的视频」混在一起，找不到东西（用户反馈）**：T4 源的首页接",
+      "updated_at": "2026-12-14T17:27:29+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.20/fnmedia-ext-1.4.20.fpk",
+          "sha256": "0e7225a75bcfc8ff787f387637d685701d5f86b134e00f55fc80bf1a53cfe808",
+          "size": 30017400
+        }
+      }
+    },
+    "1.4.19": {
+      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略；本版为部署路径的缺陷修复。 - **红果原生内核「一键部署」总是提示「Node.js 版本过低（v18.20.4），原生模式需要 20+」，即使应用中心已装 Node 22/24/26（#152）**：检测脚本只认 `/var/apps/nodejs_*/target/bin/node` 这一种布局，并优先取 `PATH` 上的 `node`；而 fnOS 新版把 Node 装在 `/vol3/@appcenter/nodejs_v24/bin/node`（包内没有 `target` 层），`PATH` 上又常是系统自带 v18 —— 于是明明装了 v26 也被判成「版本过低」，还把这个误判写进了 systemd `ExecStart`。现在会扫描 `/var/apps`、`/vol*/@appcenter`、`/vol*/@appdata` 三种根目录下的 `<包>/bin/node` 与 `<包>/target/bin/node` 两种布局，逐个取版本、优先选 **≥20 且最高**的那一个（并缓存，避免重复",
+      "updated_at": "2026-12-14T13:40:40+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.19/fnmedia-ext-1.4.19.fpk",
+          "sha256": "28f25001fb6b5c1ef7b3dfe60e0dcf1ade154b8680bc8318be966513041298db",
+          "size": 30005480
+        }
+      }
+    },
+    "1.4.18": {
+      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略；本版为缺陷修复与安装期依赖补齐。 - **点进某些影片一直黑屏、只循环一个占位分片（#153）**：这类影片的线路来自多多影视（`dduo::` 前缀），播放地址要先用站点 WASM 解出真实 m3u8/mp4。解码器（wasmtime）是可选项，此前安装脚本只装核心依赖，机器上一直没装，于是每条多多线路都解不出地址——服务端按老契约 302 到占位清单（不弹错，方便手动切源），播放器就着占位分片无限循环，看起来就是「一直黑屏」。现在：①安装/升级脚本会把 wasmtime 作为可选依赖尽力装好（先内置 wheelhouse、再国内镜像，失败不阻断启动，升级场景也会补装）；②万一仍缺依赖，多多源不再进入搜索扇出、多多线路不再出现在线路菜单里，并在日志里明确写出「解码依赖缺失，已隐藏 dduo 线路」，宁可没有这条线，也不给一条点了必黑的线；③解码失败（站点回 `PLATFORM_NOT_ALLOWED` 等 APP 专属线路）会落一行 `dduo decode failed play_from=… code=… ",
+      "updated_at": "2026-12-14T13:16:00+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.18/fnmedia-ext-1.4.18.fpk",
+          "sha256": "a17c1ef5e9e044adb88cfcac5d8c5ca20def1658aa6754c93c540166ceff776a",
+          "size": 30003711
+        }
+      }
+    },
+    "1.4.17": {
+      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略。 - **网页端选任意一集仍会跳回首页（#140，1.4.15 未修好）**：上一版修的是「基础季 md5 被当影片 guid 透传」这条路径，实际还有第二条：进入固定线路的选集页时，集卡与线路墙「来源卡」共用同一个线路身份，服务端按来源卡返回 `type=TV`；而 Web 集页会用 `GET /v/api/v1/item/<guid>` 返回的 `type` 校验路由类型，只接受 `Episode`，不匹配就立即 `replace('/')` 回首页——所以不管哪个剧、点哪一集都会跳。现在集卡 guid 多带一个内部 `|ep` 标记（解析、播放、历史归一化、媒体反查仍按原来的前三段身份处理，播放地址与进度记录不变），`item/<集卡>` 返回原生 Episode 形状（parent 指向该线路的季、带 episode_number 与 media/video guid），来源卡仍是 TV/Movie，两条路径不再互相干扰。附带：找不到指定集时退回来源卡形状，不再出错。 - 覆盖安装后重启插件；浏览器请 C",
+      "updated_at": "2026-12-14T12:29:39+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.17/fnmedia-ext-1.4.17.fpk",
+          "sha256": "f6b0af60a2348b89ad6b434e577bd0a663216a80eca309bd2894789aae13db73",
+          "size": 30000119
+        }
+      }
+    },
+    "1.4.16": {
+      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略；本版为缺陷修复与后台并发增强。 - **DRPY（JS）源在线路墙完全看不到（本次反馈）**：根因是 JS 源全走同一个 Node 常驻进程、内部严格串行——生产 44 个 DRPY 源顺序跑一遍要 108s，而线路墙全源生成只有 24s 预算，于是每一代 DRPY 源都在收口时被统一取消并记成失败，store 里从来没有一条 DRPY 线路。现在：①本地与 runner 两侧都改为 Node 进程池（本地默认 4 个、runner 默认 6 个，可用 FNM_DRPY_POOL / NODE_POOL 调整），并发上限与池大小对齐；②每次调用的超时真正下传到 sidecar 读循环（此前上游 8s 放弃后线程仍持锁 90s，把后续源全堵在后面），挂起站点只拖住自己那一个进程；③每进程堆上限按池份数收敛，内存不会线性膨胀。仍是同一套源、同样的聚合与去重语义，只把「串行排队」改成「有界并行」。 - **安装 / 升级时「接管服务启动失败」看不出原因**：生命周期脚本失败时现在会把 `journalctl -u fn",
+      "updated_at": "2026-12-14T11:35:22+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.16/fnmedia-ext-1.4.16.fpk",
+          "sha256": "63cb972e68709d0bfd50d4f04496ef9c74ba48309071722d339f0e00bf12df26",
+          "size": 29997027
+        }
+      }
+    },
+    "1.4.15": {
+      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略；本版均为缺陷修复与展示层、后台有界增强。 - **缺封面卡片在出页/进详情时自愈（#147）**：分类或条目里 poster 为空的卡片，出页时就地按来源（TVBox / DRPY / 心魔 / 普通 CMS）重刮一次详情并写回，只补空字段、30 分钟负缓存、全程后台且限时（详情 ≤1.4s、列表 ≤1.6s），超时静默不拖慢出页；顺带修复 CMS 详情调用缺 timeout 与 online_id 源前缀的问题。空封面回退本地片名海报，URL 带版本号绕开浏览器 7 天旧图缓存。 - **海报墙不再被死图床拖住**：海报回源加 8s 读预算，连续连不上的图床在短 TTL 内直接出占位图，不再整面墙一起等连接超时。 - **线路墙先出已到线路，不再整轮白屏（#146）**：补线在途时先出已到线路（partial），complete 相位补全也不等收口；分页 brief 已知线数直接出墙；刷新请求命中快照先出墙、后台再补全（原 3.4s 整轮等待消失）；翻页即预热本页线路墙，深翻不再逐页冷启；卡片带本片该线实测速度",
+      "updated_at": "2026-12-14T10:10:43+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.15/fnmedia-ext-1.4.15.fpk",
+          "sha256": "83c917b8f036e3eb7992c1bbc31df895adc4c848e70cc582e0ff1105367ade48",
+          "size": 29992094
         }
       }
     }
