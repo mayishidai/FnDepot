@@ -27,61 +27,6 @@
         }
       }
     },
-    "1.4.25": {
-      "changelog": "- **更新卡死不动（#156）**：更新脚本被 kill/OOM 或 systemd-run 单元异常退出时不会写结果标记，管理页会永久停在「升级脚本已启动，等待执行结果确认…」。现在①状态轮询本身也跑看门狗——超过 600s 仍无结果且单元已退出（或超 1200s）即判失败并给出原因；②生成的升级脚本加了 trap EXIT，任何退出路径（含被 SIGTERM、set -u 报错）都会写 FAIL 标记，管理页显示明确错误而不是一直「请稍候」。",
-      "updated_at": "2026-12-15T11:27:12+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.25/fnmedia-ext-1.4.25.fpk",
-          "sha256": "e945489f8abb1ae8ad767db883f4a2153dce9f86f89345fad0cf18fd7ec7b46d",
-          "size": 30043086
-        }
-      }
-    },
-    "1.4.24": {
-      "changelog": "- **豆瓣接口限流熔断（#147 续）**：豆瓣检索接口被限流时仍会返回 200 + 空数组，此前每刷一次页面就继续逐个请求，越撞越久。现在连续 8 次空结果即暂停 5 分钟再试——熔断期间不再发起请求，封面自动回落到源站图床或本地片名海报，命中一次就把计数清零。 - 仍是后台补抓，不阻塞列表、详情与播放；豆瓣缓存与海报展示逻辑不变。 - **分片连接复用 + 并行预热（#155）**：清单送出后立刻并行预热首片连接、并复用 keep-alive 连接，起播不再串行卡多次 TLS 握手，实测分片拉取从 2~7s 降到约 1s。",
-      "updated_at": "2026-12-15T11:04:39+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.24/fnmedia-ext-1.4.24.fpk",
-          "sha256": "f49f26332779d9d063ee9ca5688c73efc94932cf9e8085bd360869f15379f5c4",
-          "size": 30041905
-        }
-      }
-    },
-    "1.4.23": {
-      "changelog": "- **媒体库封面墙图源统一（#147 续）**：热门四库的库卡封面、海量四库的库卡/分类目录封面不再直接透传资源站图床，改为与列表卡相同的图源策略——豆瓣缓存命中就用豆瓣封面（图小、可达、快一个数量级），未命中保留源图并在后台补抓，已知死图床直接降级为本地片名海报。海报仍是代理透传 + 浏览器强缓存，不引入服务端缓存，不碰播放链路。 - 新增 `catalog.cached_page_briefs()`（纯本地、零网络）供封面墙按策略取图，原有 `cached_page_posters()` 行为保持不变。",
-      "updated_at": "2026-12-15T10:29:42+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.23/fnmedia-ext-1.4.23.fpk",
-          "sha256": "c0709d93dac4be54660ac705de54d7bc8e2a744e915628dc3857fc7663eeebd3",
-          "size": 30038596
-        }
-      }
-    },
-    "1.4.22": {
-      "changelog": "- **红果原生内核部署失败/健康检查超时（#152）**：Node 探测改为真正执行一次 `node --version`（干净环境，剔除继承的 `LD_LIBRARY_PATH`），跳过缺 `libatomic.so.1` 等运行库的版本，自动回落到能跑的 20+（优先最高版本）；若该版本只需包内动态库即可运行，会把 `LD_LIBRARY_PATH` 写进 systemd 单元；所有 Node 都跑不起来时，部署提示直接给出真实报错（例如缺哪个库），不再误报「版本过低」。 - **自定义独立库 / 红果短剧只有 240 条（#155）**：管理台「虚拟媒体库」页新增「单个独立库固定条数」，0 = 不限制（按源站实际条目自然结束），上限 20000；保存后重新进入库即按新条数分页。",
-      "updated_at": "2026-12-15T08:57:09+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.22/fnmedia-ext-1.4.22.fpk",
-          "sha256": "99ea843fef652c6ebc1dabe4bfc22b37d3687fd8c2638575c4dd2d36526c2916",
-          "size": 30034670
-        }
-      }
-    },
-    "1.4.21": {
-      "changelog": "播放/选线/竞速/清单/分片与 v0.2.42 基线一致，未触碰播放策略；本版只改海报地址与图源选择。 - **安卓播放器 / 原生客户端首页封面全部不显示（#154，1.4.20 引入）**：1.4.20 为了绕开前置 nginx 对裸 `/online/*` 的拦截，把海报地址改成了 `/v/api/v1/sys/img/online/<token>.jpg`。但飞牛原生客户端（安卓/iOS 播放器）取图时会把**相对海报路径再拼一层 `/v/api/v1/sys/img/` 前缀**（管理台日志里能看到真实请求 `/v/api/v1/sys/img/v/api/ext/poster/title?t=国产剧…` 就是这种拼接），于是实际请求变成 `/v/api/v1/sys/img/v/api/v1/sys/img/online/<token>.jpg` —— 路由不存在，首页全部退回占位图；1.4.19 的裸 `/online/<token>.jpg` 被拼一次恰好命中，所以问题只在 1.4.20 出现。现在为二次拼接补了一条等价别名路由，Web（单层前缀）与原生端（双层前缀）同",
-      "updated_at": "2026-12-14T22:59:12+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.21/fnmedia-ext-1.4.21.fpk",
-          "sha256": "41239047554e4db519c55b608bb726a1abda83e4f64b838db2765f24da4d86e6",
-          "size": 30030626
-        }
-      }
-    },
     "1.4.36": {
       "changelog": "本次正式版覆盖以下本地迭代：起播分片预取优化、iOS relay 修复、线路墙按速度排序与并发测速、自更新卡死修复。播放策略仍遵循 v0.2.42 秒播基线。 - 升级脚本启动前先落盘 `work_dir`/`apply_result_path`/`install_started`/`update_unit`，消除停服竞态丢结果路径； - 看门狗对缺少 `install_started` 的旧状态用 `state.json` mtime 兜底计时；若当前版本已是目标版本则判定安装完成，否则明确报错可重试，不再永久卡 installing。 - 墙打开/缓存命中时，对缺少本片速度证据的廉价直放线并发探活（默认 8 并发、单片单飞、最多 24 条、单条 3 秒超时）； - 首墙最多等 0.5 秒，未测完的线后台补齐并使墙快照失效，下次请求自动按实测速度重排；不改选线/竞速/清单/分片。 - relay 首个请求等待窗口放宽到 12 秒；ffmpeg 任务已失败退出时立即返回 502 并登记死亡状态。 - 已有本片实测证据的线路按吞吐 → 本片延迟 → 源级均值排序；后台补全时只要有 1 条",
       "updated_at": "2026-12-16T12:50:11+08:00",
@@ -123,6 +68,61 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.61/fnmedia-ext-1.4.61.fpk",
           "sha256": "6022403d7a7a57846667a6598feb0b681ac3cc5ce1ab73e3c2ddc7b96e8d455c",
           "size": 28545991
+        }
+      }
+    },
+    "1.4.67": {
+      "changelog": "",
+      "updated_at": "2026-12-20T12:56:51+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.67/fnmedia-ext-1.4.67.fpk",
+          "sha256": "5051dbda5c315db171c5796df2fd04f5bdd0fc17b4b1a2534e326dd12ef61d3a",
+          "size": 30186688
+        }
+      }
+    },
+    "1.4.66": {
+      "changelog": "",
+      "updated_at": "2026-12-20T12:00:09+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.66/fnmedia-ext-1.4.66.fpk",
+          "sha256": "d00b474f07020d43b590824c0546aa8f69ca3a428406546bcfd1b6c8d8491b4b",
+          "size": 30184808
+        }
+      }
+    },
+    "1.4.65": {
+      "changelog": "修复清理缓存或客户端签名失效后在线搜索整包被上游错误码挡掉、以及图床不可达时详情/线路卡/历史封面只显示紫色「在线影视」占位的问题（issue #173）： - **在线搜索结果不再被上游错误信封丢弃**：`search/list` 并行等待官方库转发与在线聚合；当客户端清理缓存后签名失效，官方库会返回 `code=5000 / invalid sign`，但 `data` 中已经合入了可用的在线检索结果。现只要在线结果非空，就把外层 `code/msg` 归一化为成功并记录日志，客户端不再因错误码丢弃整包；在线结果为空时仍保留上游原始错误，不掩盖真实故障。 - **详情页/线路卡/历史卡海报携带片名兜底**：`inject.detail_item` 的 `posters/backdrops`、`episode_list` 集卡、历史/继续观看横幅以及线路墙/海量库/网盘卡片的海报 token 均改为带片名与年份；源图床失败或无封面时，海报代理直接本地渲染片名 JPEG，不再退回 728 字节的紫色「在线影视 fnmedia-ext」占位图。只有 URL 的旧 token 与无片名场景",
+      "updated_at": "2026-12-20T11:27:54+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.65/fnmedia-ext-1.4.65.fpk",
+          "sha256": "afaa9d7ed69535252641cc8eb6c6dd06ff807cba24b4fd90eea9b7cb7e0f9a31",
+          "size": 30179253
+        }
+      }
+    },
+    "1.4.64": {
+      "changelog": "",
+      "updated_at": "2026-12-20T10:14:11+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.64/fnmedia-ext-1.4.64.fpk",
+          "sha256": "b3fc428f1b8a5d9ecb56c1c24db759fa1a0a8cf015249d399f5b5634852191af",
+          "size": 30177830
+        }
+      }
+    },
+    "1.4.63": {
+      "changelog": "- 修复从首页卡片或二级线路墙进入固定线路后，Web 卡在「即将播放下一集」、手机/TV 播完不自动跳下一集的问题。 - 固定线路 `play/info` 的当前集 `guid`、`play_item_guid` 与 `episode/list` 集卡统一为带线路与 `|ep` 的 Episode 身份，外层/内层 `parent_guid` 统一指向带线路的 `line-season`；搜索入口身份一致，不受影响。 - 历史记录继续归一到基础集身份；`titles.json` 已淘汰该剧时改用榜单/文件夹片名兜底并保留集级快照，避免记录退化成影片级。 - 新增与更新回归测试，覆盖固定线路 App/TV/Web 身份一致性、集列表对齐、快照回退与 `play/record` 归一化。 - 首片验活单飞并与预热首片并行，减少 `main.m3u8` 就绪后的等待（1.4.62）。 - 修复安装包签名、依赖 socket 等待与生命周期失败日志（1.4.61 已发布内容的延续）。 请下载 fnmedia-ext-1.4.63.fpk。带 -full 的文件供旧客户端自动升级，内容相同。",
+      "updated_at": "2026-12-20T09:24:36+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.63/fnmedia-ext-1.4.63.fpk",
+          "sha256": "0a10adc8fcf6d93704e4bcf47f9958fc4a9fb64fe25df1abf2967d7306e9b4dd",
+          "size": 30171766
         }
       }
     }
