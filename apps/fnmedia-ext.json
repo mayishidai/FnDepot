@@ -16,17 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.26": {
-      "changelog": "- **豆瓣测试给出可诊断结论（#157）**：豆瓣被限流/软封禁时仍返回 200 + 空数组，旧实现把这种情况和真正的网络故障一律报成「豆瓣连接失败」。现在分别显示：接口可达但返回 0 条（限流，附耗时与已自动暂停的剩余秒数）、HTTP 状态码（如 403）、网络不可达（附异常摘要）；直连失败会用已配置的代理再试一次并标注走的是代理；豆瓣开关未启用时也会直接点明。 - **suggest 被限流时自动改用移动检索接口（#157）**：subject_suggest 返回空数组即改用 m.douban.com 的 rexxar 检索（两套限流互不影响），命中后照常取详情/演员/剧照，封面与元数据不再整批回落。判定与真实取数走同一条路径，测试结果显示「已自动改用移动检索接口」。",
-      "updated_at": "2026-12-15T12:05:46+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.26/fnmedia-ext-1.4.26.fpk",
-          "sha256": "af8474f527298527336c2d6391504928030dbea75aa4ef0c85d6bf909057b3b3",
-          "size": 30046801
-        }
-      }
-    },
     "1.4.36": {
       "changelog": "本次正式版覆盖以下本地迭代：起播分片预取优化、iOS relay 修复、线路墙按速度排序与并发测速、自更新卡死修复。播放策略仍遵循 v0.2.42 秒播基线。 - 升级脚本启动前先落盘 `work_dir`/`apply_result_path`/`install_started`/`update_unit`，消除停服竞态丢结果路径； - 看门狗对缺少 `install_started` 的旧状态用 `state.json` mtime 兜底计时；若当前版本已是目标版本则判定安装完成，否则明确报错可重试，不再永久卡 installing。 - 墙打开/缓存命中时，对缺少本片速度证据的廉价直放线并发探活（默认 8 并发、单片单飞、最多 24 条、单条 3 秒超时）； - 首墙最多等 0.5 秒，未测完的线后台补齐并使墙快照失效，下次请求自动按实测速度重排；不改选线/竞速/清单/分片。 - relay 首个请求等待窗口放宽到 12 秒；ffmpeg 任务已失败退出时立即返回 502 并登记死亡状态。 - 已有本片实测证据的线路按吞吐 → 本片延迟 → 源级均值排序；后台补全时只要有 1 条",
       "updated_at": "2026-12-16T12:50:11+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.63/fnmedia-ext-1.4.63.fpk",
           "sha256": "0a10adc8fcf6d93704e4bcf47f9958fc4a9fb64fe25df1abf2967d7306e9b4dd",
           "size": 30171766
+        }
+      }
+    },
+    "1.4.68": {
+      "changelog": "",
+      "updated_at": "2026-12-20T17:27:10+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.68/fnmedia-ext-1.4.68.fpk",
+          "sha256": "46b345b2bbb62dae89e78cec8f55a8633abfb5f2fcad263f21bf2f42237c7165",
+          "size": 30190044
         }
       }
     }
