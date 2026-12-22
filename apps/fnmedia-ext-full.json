@@ -49,28 +49,6 @@
         }
       }
     },
-    "1.4.64": {
-      "changelog": "",
-      "updated_at": "2026-12-20T10:14:11+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.64/fnmedia-ext-1.4.64-full.fpk",
-          "sha256": "b3fc428f1b8a5d9ecb56c1c24db759fa1a0a8cf015249d399f5b5634852191af",
-          "size": 30177830
-        }
-      }
-    },
-    "1.4.63": {
-      "changelog": "- 修复从首页卡片或二级线路墙进入固定线路后，Web 卡在「即将播放下一集」、手机/TV 播完不自动跳下一集的问题。 - 固定线路 `play/info` 的当前集 `guid`、`play_item_guid` 与 `episode/list` 集卡统一为带线路与 `|ep` 的 Episode 身份，外层/内层 `parent_guid` 统一指向带线路的 `line-season`；搜索入口身份一致，不受影响。 - 历史记录继续归一到基础集身份；`titles.json` 已淘汰该剧时改用榜单/文件夹片名兜底并保留集级快照，避免记录退化成影片级。 - 新增与更新回归测试，覆盖固定线路 App/TV/Web 身份一致性、集列表对齐、快照回退与 `play/record` 归一化。 - 首片验活单飞并与预热首片并行，减少 `main.m3u8` 就绪后的等待（1.4.62）。 - 修复安装包签名、依赖 socket 等待与生命周期失败日志（1.4.61 已发布内容的延续）。 请下载 fnmedia-ext-1.4.63.fpk。带 -full 的文件供旧客户端自动升级，内容相同。",
-      "updated_at": "2026-12-20T09:24:36+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.63/fnmedia-ext-1.4.63-full.fpk",
-          "sha256": "0a10adc8fcf6d93704e4bcf47f9958fc4a9fb64fe25df1abf2967d7306e9b4dd",
-          "size": 30171766
-        }
-      }
-    },
     "1.4.68": {
       "changelog": "",
       "updated_at": "2026-12-20T17:27:10+08:00",
@@ -123,6 +101,28 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.71/fnmedia-ext-1.4.71-full.fpk",
           "sha256": "82d20b6482457b00ae122a3520d313d8fb9a666dd4b67383101c00b2b980f257",
           "size": 30201547
+        }
+      }
+    },
+    "1.4.74": {
+      "changelog": "修复点击海报/进入详情时偶发卡顿几秒，以及自更新后应用中心仍显示「启用」的问题： - **全源目录刷新不再重复落库**：`proxy/app.py` 的 `_schedule_folder_full_fallback` 启动的全源聚合任务传 `persist_first_screen=False`，目标 brief 由 `_commit_folder_generation` 权威提交，producer 完结时再异步持久化，避免软超时后在事件循环上对几十个命中 brief 逐个 `merge_source_results` 重建索引，导致同时到达的 `play/info`、`mediadb/list` 等请求排队 3–6 秒。 - **首屏持久化移出事件循环**：`_aggregate_briefs` 的 `_commit_first_screen` 改为 async，通过 `_persist_search_serialized`（线程 + 串行锁）在 `asyncio.to_thread` 中落库；producer final 的持久化也移到线程，保持索引重建互斥的同时不再阻塞事件循环",
+      "updated_at": "2026-12-22T21:07:53+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.74/fnmedia-ext-1.4.74-full.fpk",
+          "sha256": "35c2bd0010a5e6d5cc113d93cfdfd8126c2159ce3b6de0a3c32c6aad37d13e2e",
+          "size": 30212815
+        }
+      }
+    },
+    "1.4.73": {
+      "changelog": "修复综艺详情/季列表仍显示第 1 季、线路墙多线路集数不对应以及切线路后播错集的问题： - **按标题识别综艺季号**：`proxy/store.py` 新增标题季号解析（支持「第N季」「Season N」「Sxx」及中文数字），`proxy/inject.py` 与 `proxy/app.py` 在详情、季列表、集列表、播放信息和历史记录中统一使用该季号，标题为「现在就出发 第四季」的综艺不再显示成第 1 季。 - **固定线路使用自身集列表**：`proxy/app.py` 的固定线路季/集接口改为读取该线路自己的 `lines` 列表，并按线路身份登记每集 media/video；播放信息优先使用固定线路的集标题与集号，切换线路后不再拿默认线路的顺序套用导致错集。 - **摘要不再覆盖多线路详细数据**：`proxy/store.py` 的 `remember_merged` 新增 `preserve_lines` 选项，搜索/目录/榜单的局部摘要更新时保留既有线路并同线取更长数据（完整更新仍按原语义替换）；小雅绑定线路季号同步修正。 - 新增 `tests/test_varie",
+      "updated_at": "2026-12-22T10:29:14+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.73/fnmedia-ext-1.4.73-full.fpk",
+          "sha256": "9214fd14fcd89dfa9de4efb7832dca205946aea56f26d8b0d596150ceb141c47",
+          "size": 30210837
         }
       }
     }
