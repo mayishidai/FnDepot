@@ -16,28 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.72": {
-      "changelog": "修复 issue #143 中低配 NAS（Celeron J3455 / 4GB RAM）播放红果短剧冷启动偶发 HTTP Error、CPU 长时间冲高、切换下一集必须重试几次才正常的问题，并修复小雅线路冷启动首次打开线路墙漏卡： - **红果慢硬件转码超时不再杀进程**：`proxy/assets/hongguo-web/core/server/src/compat-tc.js` 在等待分片超时后，如果转码 worker 仍存活就不再 `killWorker`，只让本次分片请求返回 503（Retry-After 2）；客户端重试继续复用同一 worker，不再每次超时都从 `/stream` 整集下载/解密重新开始。新增 `HONGGUO_TC_WAIT_MS`（默认 15000，范围 100–60000）可调整等待窗口。 - **iOS 红果冷启动首包延长等待**：`proxy/app.py` 的 `ios_relay` 仅对红果线路冷启动的首个探针/首个正式 Range 使用 `_RELAY_HONGGUO_COLD_WAIT = 30.0` 秒等待窗口，给低配 NAS 的",
-      "updated_at": "2026-12-21T17:49:34+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.72/fnmedia-ext-1.4.72.fpk",
-          "sha256": "0329ef9e684f18fd74e8d70b9f12a616dfce6d691c825d12c8f58dbeff93de55",
-          "size": 30204709
-        }
-      }
-    },
-    "1.4.71": {
-      "changelog": "修复红果短剧（Web 容器）在升级 1.4.70 后仍于 iOS 反复 relay 503「暂无可播片源」的问题（issue #143）： - **红果内核空响应后自动轮换播放设备身份**：`proxy/assets/hongguo-web/core/server/src/service/app-source.js` 的 `fetch()` 在本轮取流见过 HTTP 200 空响应时，按 `Guard.shouldRotateDevice()` 的 60 秒限频调用 `resetPlaybackDevice()` 丢弃被上游软拦截的匿名设备身份并告警，下一次取流重新注册新身份；`/stream` 直取、预热与整剧下载路径不再永久复用旧身份卡在空响应/熔断中（以前只有预热重试会轮换）。 - **插件升级/一键修复同步内核**：`proxy/hongguo_native.py` 的 `repair()` 增加内置内核与已安装文件逐字节比较，内容变化即重装（版本号不变也会生效）；新增 `auto_update_if_installed()`，仅对已安装 `hongguo-web.servic",
-      "updated_at": "2026-12-21T15:32:03+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.71/fnmedia-ext-1.4.71.fpk",
-          "sha256": "82d20b6482457b00ae122a3520d313d8fb9a666dd4b67383101c00b2b980f257",
-          "size": 30201547
-        }
-      }
-    },
     "1.4.74": {
       "changelog": "修复点击海报/进入详情时偶发卡顿几秒，以及自更新后应用中心仍显示「启用」的问题： - **全源目录刷新不再重复落库**：`proxy/app.py` 的 `_schedule_folder_full_fallback` 启动的全源聚合任务传 `persist_first_screen=False`，目标 brief 由 `_commit_folder_generation` 权威提交，producer 完结时再异步持久化，避免软超时后在事件循环上对几十个命中 brief 逐个 `merge_source_results` 重建索引，导致同时到达的 `play/info`、`mediadb/list` 等请求排队 3–6 秒。 - **首屏持久化移出事件循环**：`_aggregate_briefs` 的 `_commit_first_screen` 改为 async，通过 `_persist_search_serialized`（线程 + 串行锁）在 `asyncio.to_thread` 中落库；producer final 的持久化也移到线程，保持索引重建互斥的同时不再阻塞事件循环",
       "updated_at": "2026-12-22T21:07:53+08:00",
@@ -123,6 +101,28 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.90/fnmedia-ext-1.4.90.fpk",
           "sha256": "778b9716949fb31956b8f83f9da0525583b6fb5705869482f638994c7ba01e3d",
           "size": 30291131
+        }
+      }
+    },
+    "1.4.95": {
+      "changelog": "- iOS/飞牛播放器播放部分普通 CMS 线路（如 ❤百度 `dbm3u8`）时，`media/range` 302 后 relay 返回 502 `remux_failed`，而 Web 端可正常播放。 - 根因：上游 HLS 分片 URL 伪装为 `.jpeg`（实际为 JPEG 头 + MPEG-TS），ffmpeg 的 HLS 解复用器默认按扩展名白名单拒绝 `.jpeg` 分片；Web 端走插件分片代理不受该限制。 - 修复：iOS relay 与 ffprobe 对 HLS 输入关闭 `extension_picky` 扩展名校验（仅 HLS 目标；MP4/红果直出 MP4 不传该 HLS 选项），并回退 1.4.94 无效的普通 CMS Referer 重试。 - 不改变播放选线、竞速、清单与分片策略。 - 全量测试 `3062 passed, 53 skipped, 15 warnings, 503 subtests passed`。 - 未触碰播放选线/竞速/清单策略；仅修复 iOS relay/ffprobe 的 HLS 输入扩展名校验。",
+      "updated_at": "2026-12-24T01:03:59+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.95/fnmedia-ext-1.4.95.fpk",
+          "sha256": "a1b22aa27cb184b99ac1239bca1fa31886114dcbac818d6e47f976764b82550d",
+          "size": 30299707
+        }
+      }
+    },
+    "1.4.94": {
+      "changelog": "- 修复 iOS relay 对普通 CMS 带 Referer 直链（如 ❤百度/dbm3u8）在 ffmpeg 启动失败时 502 的问题：带 headers 重试一次。 - 新增回归测试；不改变默认无 Referer 兼容策略及播放选线/竞速/清单语义。",
+      "updated_at": "2026-12-24T00:32:04+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.94/fnmedia-ext-1.4.94.fpk",
+          "sha256": "d78591656c9b6d4690281c784a8ce06261b02f65b8894f89a9b6e737ce91dec2",
+          "size": 30300130
         }
       }
     }
