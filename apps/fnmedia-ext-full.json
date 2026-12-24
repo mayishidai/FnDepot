@@ -16,28 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.74": {
-      "changelog": "修复点击海报/进入详情时偶发卡顿几秒，以及自更新后应用中心仍显示「启用」的问题： - **全源目录刷新不再重复落库**：`proxy/app.py` 的 `_schedule_folder_full_fallback` 启动的全源聚合任务传 `persist_first_screen=False`，目标 brief 由 `_commit_folder_generation` 权威提交，producer 完结时再异步持久化，避免软超时后在事件循环上对几十个命中 brief 逐个 `merge_source_results` 重建索引，导致同时到达的 `play/info`、`mediadb/list` 等请求排队 3–6 秒。 - **首屏持久化移出事件循环**：`_aggregate_briefs` 的 `_commit_first_screen` 改为 async，通过 `_persist_search_serialized`（线程 + 串行锁）在 `asyncio.to_thread` 中落库；producer final 的持久化也移到线程，保持索引重建互斥的同时不再阻塞事件循环",
-      "updated_at": "2026-12-22T21:07:53+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.74/fnmedia-ext-1.4.74-full.fpk",
-          "sha256": "35c2bd0010a5e6d5cc113d93cfdfd8126c2159ce3b6de0a3c32c6aad37d13e2e",
-          "size": 30212815
-        }
-      }
-    },
-    "1.4.73": {
-      "changelog": "修复综艺详情/季列表仍显示第 1 季、线路墙多线路集数不对应以及切线路后播错集的问题： - **按标题识别综艺季号**：`proxy/store.py` 新增标题季号解析（支持「第N季」「Season N」「Sxx」及中文数字），`proxy/inject.py` 与 `proxy/app.py` 在详情、季列表、集列表、播放信息和历史记录中统一使用该季号，标题为「现在就出发 第四季」的综艺不再显示成第 1 季。 - **固定线路使用自身集列表**：`proxy/app.py` 的固定线路季/集接口改为读取该线路自己的 `lines` 列表，并按线路身份登记每集 media/video；播放信息优先使用固定线路的集标题与集号，切换线路后不再拿默认线路的顺序套用导致错集。 - **摘要不再覆盖多线路详细数据**：`proxy/store.py` 的 `remember_merged` 新增 `preserve_lines` 选项，搜索/目录/榜单的局部摘要更新时保留既有线路并同线取更长数据（完整更新仍按原语义替换）；小雅绑定线路季号同步修正。 - 新增 `tests/test_varie",
-      "updated_at": "2026-12-22T10:29:14+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.73/fnmedia-ext-1.4.73-full.fpk",
-          "sha256": "9214fd14fcd89dfa9de4efb7832dca205946aea56f26d8b0d596150ceb141c47",
-          "size": 30210837
-        }
-      }
-    },
     "1.4.89": {
       "changelog": "- **现象与根因**：手机飞牛 App（WebView + FN Connect/反代）下管理页能正常打开，但一键检测、添加源、测活等所有写请求都返回 403「跨站请求被拒绝（CSRF 防护）」。服务端把 Host/X-Forwarded-Host 与 Origin/Referer 做严格同源比对，并且只取整条 X-Forwarded-Host（多级代理会拼成逗号列表）；手机端反代改写主机、X-Forwarded-Host 多值或 WebView 异常 Origin 时，合法同页请求被误判为跨站。 - **修复**：管理页所有同源 `/v/api/ext/`、`/v/ext/` 写请求统一附带 `X-Fnmedia-Admin: 1`（跨站表单无法设置该头，跨站 fetch 必须预检而 ext 接口不提供 CORS 许可），服务端将其作为 CSRF 证明并仍执行原有管理员登录/权限校验。没有该头时继续按 Origin/Referer 同源校验，且 X-Forwarded-Host 支持多级逗号列表任一项与 Host 一起作为候选匹配。CSRF 拒绝日志补充脱敏的 origin/ref",
       "updated_at": "2026-12-23T12:58:01+08:00",
@@ -46,17 +24,6 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.89/fnmedia-ext-1.4.89-full.fpk",
           "sha256": "7185bc8d70e1941c9e881734a9210e344b11a99099cd7f1bb88371731874a6d2",
           "size": 30290308
-        }
-      }
-    },
-    "1.4.86": {
-      "changelog": "本次 v1.4.86 汇总了 v1.4.74 之后未在 GitHub 正式发布的全部改动（此前的 v1.4.75–v1.4.85 未单独发布，v1.4.85 Release 已撤回）。 **重点**： - 修复 iOS / Android 手机端媒体库空白（虚拟库在手机端按 Mix 库页呈现；TV/Web 保持原有 Movie/TV 模型）； - 保留并强化「搜索结果展示 + 点击搜索结果进入线路墙/资源详情」（1.4.78 起默认开启，手机端已实测）； - 包含 Web 移动浏览器播放修复、红果慢机等待预算、搜索错配治理、海报高清/缓存/预取、ext 接口鉴权等优化；播放选线/竞速/清单语义未改动。 - **根因**：iOS/Android 打开 category=Movie/TV 的虚拟库时，item/mdb/tag/list 全部 HTTP 200，但之后不再请求库页 item/list，整页「网络异常」；同设备打开 category=Mix 的动漫新番/热门综艺正常。TV 同库只能播/显示 Movie/TV（TV 模型不同，保持原样）。 - **修复**：手机端（Android",
-      "updated_at": "2026-12-23T11:25:13+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.86/fnmedia-ext-1.4.86-full.fpk",
-          "sha256": "b813aa23a936cec91480849e0e4a0adef3dec86c5a682d16cfe7b793a81cbec0",
-          "size": 30286930
         }
       }
     },
@@ -123,6 +90,39 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.94/fnmedia-ext-1.4.94-full.fpk",
           "sha256": "d78591656c9b6d4690281c784a8ce06261b02f65b8894f89a9b6e737ce91dec2",
           "size": 30300130
+        }
+      }
+    },
+    "1.4.98": {
+      "changelog": "- 修复红果 Web 容器冷启动时 iOS 首次 `stream/list` 仍返回兜底 5400s / 2.7GB、而 relay 首个 206 实际只有 44.2MB 的问题。 - iOS relay 元数据等待从 2 秒提高到 8 秒（有界），并在返回前把已就绪清单时长同步写入 relay job 的 duration/size_est，使首次 relay 请求按已知时长估算总长（如 141s→70.5MB），配合 1.4.97 的补 Void 策略兑现完整总长。 - 新增 `tests/test_ios_relay.py` 冷启动回归；定向 151 passed、4 subtests。未改变选线、竞速、清单与分片语义。",
+      "updated_at": "2026-12-24T12:51:56+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.98/fnmedia-ext-1.4.98-full.fpk",
+          "sha256": "92692996fc18de45c3ebdfbf9978a4f4c6af8084ddeb705c295b86e10ada42c2",
+          "size": 30306159
+        }
+      }
+    },
+    "1.4.97": {
+      "changelog": "- 修复 iOS relay 在真实时长已知时仍把已公布总长收缩的问题：第 2/3 集实测 44.1MB/39.2MB，公布 70.5MB/69.5MB，旧 35% 补 Void 阈值不够。 - 真实时长（playlist/ffprobe）下补 Void 比例放宽到 75%；未知/兜底时长保持 35%，仍会收敛 5400s 级失真估算。 - 回归测试覆盖 1.6x/1.78x 比例和兜底时长场景；未改变选线、竞速、清单与分片语义。",
+      "updated_at": "2026-12-24T12:10:04+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.97/fnmedia-ext-1.4.97-full.fpk",
+          "sha256": "df61baa9faa7254183679823291b25a18523aad004f342147295c2b940539e42",
+          "size": 30305261
+        }
+      }
+    },
+    "1.4.96": {
+      "changelog": "- **#180 收藏更新/重启后消失且数量变少**：收藏记录保存在 `state/marks.json`，但收藏夹只认内存 `titles` 或榜单缓存；更新/重启后 `titles` 被裁剪，收藏条目被跳过，导致缺卡且总数变少。现在找不到 `titles`/榜单时用收藏时已保存的片名/类型/海报/年份/备注还原同契约卡片，不访问网络、不改变播放选线。 - **#181 手动替换红果内核被一键修复覆盖**：内核状态提示改为明确说明「当前插件尚未集成该版本，请等待插件发布新版后再点一键修复；手动替换会被一键修复覆盖，且上游包缺少兼容补丁」。 - **#143 relay 播放途中总长缩小导致 HTTP Error**：iOS relay 定稿时原先把超过 4MB 的估算偏差直接收敛为实测值（红果短剧 58.5MB→44.7MB），同一 URL 的 `File-Size`/`Content-Range` 总长在播放途中变小且首块与后续块来自不同版本文件。现在偏差在 35%（至少 4MB）内用 Void 补足、兑现已公布总长；失真估算（如 5400s/2.7GB）仍收敛到实测。`strea",
+      "updated_at": "2026-12-24T11:01:00+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.96/fnmedia-ext-1.4.96-full.fpk",
+          "sha256": "406707e7ba578eaafb97a009fcb3cef5e66df57bb50008f31a55ccff8825b333",
+          "size": 30304189
         }
       }
     }
