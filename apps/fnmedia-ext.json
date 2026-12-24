@@ -16,61 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.89": {
-      "changelog": "- **现象与根因**：手机飞牛 App（WebView + FN Connect/反代）下管理页能正常打开，但一键检测、添加源、测活等所有写请求都返回 403「跨站请求被拒绝（CSRF 防护）」。服务端把 Host/X-Forwarded-Host 与 Origin/Referer 做严格同源比对，并且只取整条 X-Forwarded-Host（多级代理会拼成逗号列表）；手机端反代改写主机、X-Forwarded-Host 多值或 WebView 异常 Origin 时，合法同页请求被误判为跨站。 - **修复**：管理页所有同源 `/v/api/ext/`、`/v/ext/` 写请求统一附带 `X-Fnmedia-Admin: 1`（跨站表单无法设置该头，跨站 fetch 必须预检而 ext 接口不提供 CORS 许可），服务端将其作为 CSRF 证明并仍执行原有管理员登录/权限校验。没有该头时继续按 Origin/Referer 同源校验，且 X-Forwarded-Host 支持多级逗号列表任一项与 Host 一起作为候选匹配。CSRF 拒绝日志补充脱敏的 origin/ref",
-      "updated_at": "2026-12-23T12:58:01+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.89/fnmedia-ext-1.4.89.fpk",
-          "sha256": "7185bc8d70e1941c9e881734a9210e344b11a99099cd7f1bb88371731874a6d2",
-          "size": 30290308
-        }
-      }
-    },
-    "1.4.93": {
-      "changelog": "- Issue #143：飞牛播放器 1.38.5（新 bundle `com.trim.app.ios`）在红果短剧(Web容器) 等线路收到 206 后立即报 HTTP Error。首次 `stream/list` 时 relay 刚在后台启动，插件先下发 5400 秒 / 约 2.7GB 的兜底元数据（详情页显示 1 小时 30 分钟 / 2.51GB），而实际文件仅 38–49MB、77–141 秒，约 0.2 秒后真实值才就绪。 - 修复：iOS relay 先启动后台任务，并在最多 2 秒内等待真实时长（ffprobe 或已就绪清单）后再生成 duration、file.size、wrapper MKV 与 .mkv 路径；超时仍按原逻辑兜底，不阻塞播放。 - 修复：`parse_user_agent` 支持新版 App bundle `com.trim.app.ios`，不再把主进程 UA 误判为 Android。 - 不改变播放选线、竞速、清单与分片语义。",
-      "updated_at": "2026-12-23T19:44:10+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.93/fnmedia-ext-1.4.93.fpk",
-          "sha256": "8fabf979b411d7bc6b8b8329fdb9a346b22e9b55e2ce1be89de4f5f57f3153ca",
-          "size": 30298598
-        }
-      }
-    },
-    "1.4.92": {
-      "changelog": "修复综艺、多季剧弹幕按播放列表内部序号匹配导致串集的问题（Issue #151）。 - 根因：展示集号「第3期上」（或「第 11 季 第 2 集 第20261208期」）与播放列表内部序号 E25 不一致，弹幕只按内部序号选集与缓存，「第3期上」会串到「第6期加更」。 - 修复：字幕轨、字幕 GUID、ASS 缓存与弹幕匹配统一使用展示集标题解析出的真实集号；支持 `第N集/期/话`，并区分上/下、加更、先导、抢先、超前、纯享、会员、番外等分段；旧字幕 GUID/缓存保持兼容。 - 弹幕全局偏移仍为管理后台 `danmaku_sub_offset`；播放中实时偏移、手动重新匹配不在本版范围。 - 未改动播放选线、竞速、清单与分片策略。",
-      "updated_at": "2026-12-23T17:59:43+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.92/fnmedia-ext-1.4.92.fpk",
-          "sha256": "b56343586acbfab29eaa8bebeef254dbe1e89600884243e9656afaf79aba853f",
-          "size": 30296526
-        }
-      }
-    },
-    "1.4.91": {
-      "changelog": "修复红果线路（Web 容器）播放部分剧集时 302 后报 HTTP Error 的问题。 - 根因：旧 `device_id` 被上游静默风控，详情接口恒返回空 data，检索仍正常；内核只在错误文案明确提示 device_id 时轮换，导致该软拦截持续存在，所有剧集详情报 502、播放失败。 - 修复：内置红果内核升级 `1.4.2+fnmedia.1`，单剧/批量详情连续空 data 重试无效后自动轮换本地 `device_id` 并立即重试，新身份持久化到 `apikeys.json`（60s 冷却，环境变量/配置显式指定身份不轮换）。 - 未改动任何播放选线、竞速、清单或分片策略。",
-      "updated_at": "2026-12-23T17:17:34+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.91/fnmedia-ext-1.4.91.fpk",
-          "sha256": "3a4f87f16874ba49c6a12c809e9229fedcee2eb360103faf95d5ae882515e1f4",
-          "size": 30293806
-        }
-      }
-    },
-    "1.4.90": {
-      "changelog": "修复 iOS/Android 飞牛播放器点开热门电影等虚拟媒体库后整页空白、不再加载资源列表的问题。 - 根因：手机端虚拟库 `tag/list` 仍透传官方，官方不认识虚拟库 guid 会直接返回错误信封，客户端整页解析失败；1.4.87 的回退基于尚未部署 1.4.86 的混淆实测，导致 1.4.89 回归。 - 修复：所有虚拟库（含手机端）统一由扩展本地返回 `code=0` 的空筛选条，客户端可继续正常请求 `item/list`；真实本地媒体库仍走官方。 - 保留手机端虚拟库 `category=Mix`、`jump_list=[]` 与原有内容/分页/排序；移除 1.4.89 的克隆对照库，不再出现两张同名「热门电影」。 - 未改动任何播放选线、竞速、清单或分片策略。",
-      "updated_at": "2026-12-23T15:49:44+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.90/fnmedia-ext-1.4.90.fpk",
-          "sha256": "778b9716949fb31956b8f83f9da0525583b6fb5705869482f638994c7ba01e3d",
-          "size": 30291131
-        }
-      }
-    },
     "1.4.95": {
       "changelog": "- iOS/飞牛播放器播放部分普通 CMS 线路（如 ❤百度 `dbm3u8`）时，`media/range` 302 后 relay 返回 502 `remux_failed`，而 Web 端可正常播放。 - 根因：上游 HLS 分片 URL 伪装为 `.jpeg`（实际为 JPEG 头 + MPEG-TS），ffmpeg 的 HLS 解复用器默认按扩展名白名单拒绝 `.jpeg` 分片；Web 端走插件分片代理不受该限制。 - 修复：iOS relay 与 ffprobe 对 HLS 输入关闭 `extension_picky` 扩展名校验（仅 HLS 目标；MP4/红果直出 MP4 不传该 HLS 选项），并回退 1.4.94 无效的普通 CMS Referer 重试。 - 不改变播放选线、竞速、清单与分片策略。 - 全量测试 `3062 passed, 53 skipped, 15 warnings, 503 subtests passed`。 - 未触碰播放选线/竞速/清单策略；仅修复 iOS relay/ffprobe 的 HLS 输入扩展名校验。",
       "updated_at": "2026-12-24T01:03:59+08:00",
@@ -79,17 +24,6 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.95/fnmedia-ext-1.4.95.fpk",
           "sha256": "a1b22aa27cb184b99ac1239bca1fa31886114dcbac818d6e47f976764b82550d",
           "size": 30299707
-        }
-      }
-    },
-    "1.4.94": {
-      "changelog": "- 修复 iOS relay 对普通 CMS 带 Referer 直链（如 ❤百度/dbm3u8）在 ffmpeg 启动失败时 502 的问题：带 headers 重试一次。 - 新增回归测试；不改变默认无 Referer 兼容策略及播放选线/竞速/清单语义。",
-      "updated_at": "2026-12-24T00:32:04+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.94/fnmedia-ext-1.4.94.fpk",
-          "sha256": "d78591656c9b6d4690281c784a8ce06261b02f65b8894f89a9b6e737ce91dec2",
-          "size": 30300130
         }
       }
     },
@@ -123,6 +57,72 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.96/fnmedia-ext-1.4.96.fpk",
           "sha256": "406707e7ba578eaafb97a009fcb3cef5e66df57bb50008f31a55ccff8825b333",
           "size": 30304189
+        }
+      }
+    },
+    "1.4.104": {
+      "changelog": "",
+      "updated_at": "2026-12-24T21:40:42+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.104/fnmedia-ext-1.4.104.fpk",
+          "sha256": "d56c19193cbf56e95805217ab4c1de88e517dcfdb82781cb7194c266a4473090",
+          "size": 30353284
+        }
+      }
+    },
+    "1.4.103": {
+      "changelog": "- **#184 新评论反馈**：把 https://xsd.sdzyapi.com/api.php/provide/vod 配置为 T4 源后，浏览能出影片信息，但播放时经常提示「服务不存在」。排查确认该地址是普通苹果CMS接口：vod_play_url 已经直接给出 https://.../index.m3u8 直链，而接口会忽略 T4 的 ?play=...&flag=... 请求并返回默认首页列表（无 url），导致 T4 播放链路拿不到媒体地址并返回 502。 - **修复**：proxy/t4.py 的 player() 对 play_id 本身是绝对 http(s) 媒体直链（路径以 .m3u8/.mp4/.mkv/.mpd 结尾）的分集直接按该直链播放，不再向这类接口请求无意义的 ?play=；标准 T4 源的 play_id 仍走原播放接口。 - **范围**：只影响 T4 直链播放分支；T4 浏览/协议解析、普通 CMS 播放、选线/竞速/清单/分片策略均未改动。该源没有 T4 的 class 分类且不支持搜索，因此在 T4 源里只显示「最近更新」；如需完整分类与搜",
+      "updated_at": "2026-12-24T18:58:34+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.103/fnmedia-ext-1.4.103.fpk",
+          "sha256": "caf9577be05d96c4ab26c008adae0790f45ceb238f68933998878e203a9f1755",
+          "size": 30313774
+        }
+      }
+    },
+    "1.4.102": {
+      "changelog": "- **#184 T4 源频道分类不显示封面**：T4 协议 `class` 只有 `type_id`/`type_name`，没有图片字段；`T4Browser.card()` 构造目录卡时封面为空，且写死空 `posters`/`backdrops`，导致频道、筛选项与「最近更新」只显示灰色文件夹占位，TV 严格归一化还会保留空值。 - 现在 T4 根库/插件库/频道分类/筛选项/最近更新等目录卡统一用本地片名占位海报（`inject.title_poster_path`）兜底；目录行或未类型条目真实带 `vod_pic` 时仍优先使用源图；移除空 `posters`/`backdrops`，TV 严格端由归一化补齐为同一占位图。浏览、分页、搜索、播放与普通 CMS 策略均未改动。 - **首次进入频道约 2 秒后才显示内容**：这是 T4 上游实时取分类列表的耗时（60 秒缓存内再次进入会更快）；`docs/T4_COEXISTENCE.md` 明确禁止 T4 后台预热，本版未改加载流程，服务端也没有返回空数据。 - **同版包含**：已合入工作区并验证的 dx150 加密源域族",
+      "updated_at": "2026-12-24T17:59:39+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.102/fnmedia-ext-1.4.102.fpk",
+          "sha256": "91b028cfd2a9ddcac40e7a25e1f6d1199caab7737e2d7397ffdb4c29ccd47f2c",
+          "size": 30312622
+        }
+      }
+    },
+    "1.4.101": {
+      "changelog": "- **#183 补充**：修复升级迁移漏判。订阅每次刷新时，已存在的 T4 源在线路快照里也会被标记为 `duplicate`；1.4.100 的迁移逻辑误把它当跨订阅重复而跳过，导致升级前已删除的 T4 仍可能被重新导入。 - 现在只跳过带 `dup_of` 的跨订阅重复线路，其余旧快照中 `source_id` 已不在当前配置的 T4 线路按用户删除补记墓碑，刷新/更新后不再复活。 - 新增回归：已存在 T4 的 `duplicate` 快照需迁移；跨订阅重复不得误写墓碑。 不改变 T4 去重语义、播放选线、竞速、清单或普通订阅导入流程。 - 定向：33 passed, 2 subtests passed（`test_t4_delete_tombstone.py` 及订阅/T4 相关回归）。 - 全量：见发布当日测试记录（3078 passed, 53 skipped, 505 subtests passed）。 - 直接升级到 1.4.101 即可；已删除的 T4 源会在下一次订阅刷新时被墓碑拦住。",
+      "updated_at": "2026-12-24T15:43:42+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.101/fnmedia-ext-1.4.101.fpk",
+          "sha256": "66c4b08c075ab90d81fc19fb11bc98233b14ef34c5cd7989e9686de53b5185af",
+          "size": 30310621
+        }
+      }
+    },
+    "1.4.100": {
+      "changelog": "- 修复：删除自定义 T4 源时在订阅记录里写入线路指纹与源 ID 墓碑；订阅刷新/插件更新后按墓碑过滤，不再把已删除的 T4 重新导回。 - 升级迁移：旧版已删除但没墓碑的 T4，首次刷新会按“快照中已启用但源已不存在”补记墓碑。 - 仅影响用户主动删除过的 T4 源，不改变普通 CMS/其他线路导入与播放策略。 - 回归：新增 tests/test_t4_delete_tombstone.py；全量 3077 passed, 53 skipped, 505 subtests passed。",
+      "updated_at": "2026-12-24T15:22:15+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.100/fnmedia-ext-1.4.100.fpk",
+          "sha256": "aca375095322db304bd93af4037db6e4a24201a8ad5adbab545a53b46cb01235",
+          "size": 30310334
+        }
+      }
+    },
+    "1.4.99": {
+      "changelog": "- 修复 iOS 播放器一次请求整片（如 `Range: bytes=0-<total-1>`）时，relay 任务运行中只返回已产出的一小段 206，导致播放器把响应判为截断文件并报 HTTP Error。 - 运行中显式 Range 改为 206 + StreamingResponse 持续输出到请求末端，ffmpeg 完成后照常补 Void 定稿；已公布总长、开放区间 4MB 上限和运行中 seek 503 约定均保持不变。 - 新增 `tests/test_ios_relay.py` 回归并更新 `tests/test_relay_range_contract_qa.py` 契约；不改变选线、竞速、清单与分片语义。",
+      "updated_at": "2026-12-24T14:34:06+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.99/fnmedia-ext-1.4.99.fpk",
+          "sha256": "c1a047ea0bf8f7510c226eb4b35bb3605077b6d9ab6f00c8ab97ba56249a815e",
+          "size": 30307710
         }
       }
     }
