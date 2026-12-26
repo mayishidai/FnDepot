@@ -16,17 +16,6 @@
   "install_type": "",
   "is_docker": false,
   "releases": {
-    "1.4.95": {
-      "changelog": "- iOS/飞牛播放器播放部分普通 CMS 线路（如 ❤百度 `dbm3u8`）时，`media/range` 302 后 relay 返回 502 `remux_failed`，而 Web 端可正常播放。 - 根因：上游 HLS 分片 URL 伪装为 `.jpeg`（实际为 JPEG 头 + MPEG-TS），ffmpeg 的 HLS 解复用器默认按扩展名白名单拒绝 `.jpeg` 分片；Web 端走插件分片代理不受该限制。 - 修复：iOS relay 与 ffprobe 对 HLS 输入关闭 `extension_picky` 扩展名校验（仅 HLS 目标；MP4/红果直出 MP4 不传该 HLS 选项），并回退 1.4.94 无效的普通 CMS Referer 重试。 - 不改变播放选线、竞速、清单与分片策略。 - 全量测试 `3062 passed, 53 skipped, 15 warnings, 503 subtests passed`。 - 未触碰播放选线/竞速/清单策略；仅修复 iOS relay/ffprobe 的 HLS 输入扩展名校验。",
-      "updated_at": "2026-12-24T01:03:59+08:00",
-      "packages": {
-        "all": {
-          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.95/fnmedia-ext-1.4.95-full.fpk",
-          "sha256": "a1b22aa27cb184b99ac1239bca1fa31886114dcbac818d6e47f976764b82550d",
-          "size": 30299707
-        }
-      }
-    },
     "1.4.98": {
       "changelog": "- 修复红果 Web 容器冷启动时 iOS 首次 `stream/list` 仍返回兜底 5400s / 2.7GB、而 relay 首个 206 实际只有 44.2MB 的问题。 - iOS relay 元数据等待从 2 秒提高到 8 秒（有界），并在返回前把已就绪清单时长同步写入 relay job 的 duration/size_est，使首次 relay 请求按已知时长估算总长（如 141s→70.5MB），配合 1.4.97 的补 Void 策略兑现完整总长。 - 新增 `tests/test_ios_relay.py` 冷启动回归；定向 151 passed、4 subtests。未改变选线、竞速、清单与分片语义。",
       "updated_at": "2026-12-24T12:51:56+08:00",
@@ -123,6 +112,17 @@
           "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.4.99/fnmedia-ext-1.4.99-full.fpk",
           "sha256": "c1a047ea0bf8f7510c226eb4b35bb3605077b6d9ab6f00c8ab97ba56249a815e",
           "size": 30307710
+        }
+      }
+    },
+    "1.5.0": {
+      "changelog": "- 播放设置新增「iOS 下一集预加载」开关，默认关闭；关闭时保持原播放行为不变。 - 开启后，仅当 iOS 当前集实际开始播放、转封装完成（CPU/带宽回落）且片长超过 1 分钟时，后台准备同剧同线的下一集；全局最多预加载 1 集，只准备下一集，不跨线路/跨剧。 - 预加载失败静默处理，不影响当前播放、选线、进度和记录；T4、网盘、小雅、非 HLS 线路自动跳过。 - 该开关不改变现有选线、竞速、清单、首片验活、分片与客户端起播方式；如不需要可随时在播放设置关闭。 - 修复从「继续观看」打开固定线路剧集后，播完自动下一集变成播放继续观看列表下一张卡的问题，恢复为同线路本剧下一集（#143）。 - 修复固定线路首次 `play/info` 片长未对齐导致的提前跳集（如 00:57/01:05 提前切集），等待同一清单真实片长后再下发（#143）。 - 播放诊断把 HTTP 499 明确标明为客户端主动取消请求，不再误报为源站或插件错误。 - 修复 iOS/Android 打开媒体库提示「网络异常」：`/play/list` 在线历史改为先折叠后富化并增加账号级缓存，虚拟库补齐官方 `m",
+      "updated_at": "2026-12-26T10:26:35+08:00",
+      "packages": {
+        "all": {
+          "download_url": "https://github.com/yujian0815/fnmedia-ext/releases/download/v1.5.0/fnmedia-ext-1.5.0-full.fpk",
+          "sha256": "7c9fd29663c073c9a11075d3821327c5883278402c80eb89988c7616210c1a06",
+          "size": 30384008
         }
       }
     }
